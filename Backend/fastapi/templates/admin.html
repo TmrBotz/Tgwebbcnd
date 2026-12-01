@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Tgweb admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{
+  --bg:#EDF0F3;--surface:#FFFFFF;--surface2:#F6F8FA;--ink:#14202B;--muted:#62707E;--line:#DBE1E8;
+  --accent:#0B6E8A;--accent-ink:#FFFFFF;--accent-soft:#E0F0F5;
+  --danger:#B42318;--danger-soft:#FCEBE9;--ok:#0F7B4B;--ok-soft:#E1F3EA;--warn:#8A5A00;--warn-soft:#FFF3D1;
+  --side:#0F1B25;--side-ink:#B9C6D2;--side-on:#FFFFFF;--side-line:rgba(255,255,255,.09);
+  --radius:12px;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0C1319;--surface:#141D25;--surface2:#1A252F;--ink:#E5EBF0;--muted:#8E9CAA;--line:#25313C;
+  --accent:#4DB5D2;--accent-ink:#062029;--accent-soft:#12303B;
+  --danger:#F08A80;--danger-soft:#3A1B19;--ok:#5FCB97;--ok-soft:#123324;--warn:#E8B64E;--warn-soft:#3A2D0E;
+  --side:#0A1118;--side-ink:#8E9CAA;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:var(--mono);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.mark svg{width:18px;height:18px}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;gap:18px}
+.side .brand{color:var(--side-on);padding:0 8px}
+.nav{display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:var(--side-ink);text-decoration:none;font-weight:500;position:relative}
+.nav a svg{width:18px;height:18px;flex:none}
+.nav a:hover{background:rgba(255,255,255,.06);color:var(--side-on)}
+.nav a.on{background:rgba(255,255,255,.1);color:var(--side-on)}
+.nav a.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#5CC8E4}
+.side-foot{margin-top:auto;border-top:1px solid var(--side-line);padding:14px 8px 0;display:grid;gap:10px;font-size:13px}
+.side-foot b{color:var(--side-on);font-weight:500}
+.top{display:none}
+.main{padding:28px 32px 64px;max-width:1180px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head h1{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.head p{color:var(--muted);margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 auto}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card h2{font-size:16px;font-weight:600}
+.card header p{color:var(--muted);font-size:13.5px;margin-top:2px;max-width:60ch}
+.card>footer{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.stat span{display:block;color:var(--muted);font-size:13px}
+.stat b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:2px;word-break:break-word}
+.stat b.sm{font-size:19px;padding-top:5px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty h2{color:var(--ink);margin-bottom:6px}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:10px;padding:12px 14px;margin-bottom:18px}
+.note{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--surface);border-radius:9px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn.danger.solid{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{min-height:32px;padding:0 11px;font-size:13.5px}
+.icon{border:0;background:none;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:4px 8px;border-radius:8px}
+.icon:hover{background:var(--surface2)}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field>label,.lbl{font-weight:500;font-size:14px}
+.hint{color:var(--muted);font-size:13px}
+.input,textarea,select{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none}
+textarea{resize:vertical;min-height:84px;line-height:1.45}
+.input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.mono{font-family:var(--mono)}
+.switch{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:12px;transition:background .15s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.toggle>div{min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:0 14px;min-height:34px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--surface);min-height:42px}
+.chips:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:2px 4px 2px 9px;font-size:13.5px;max-width:100%;word-break:break-all}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:16px;line-height:1;padding:2px 5px;border-radius:5px}
+.chip button:hover{background:rgba(0,0,0,.08)}
+.chip.plain{background:var(--surface2);color:var(--ink);padding:2px 9px}
+.chip-in{flex:1 1 140px;min-width:120px;border:0;outline:0;background:none;padding:4px 6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12.5px;font-weight:500;background:var(--surface2);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px;min-width:2px}
+.list{display:grid}
+.list>div{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.list>div:first-child{border-top:0;padding-top:0}
+.list .bar{grid-column:1/-1}
+.list .n{text-align:right;font-weight:500}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:0 12px 10px}
+.tbl td{padding:12px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl td:first-child,.tbl th:first-child{padding-left:4px}
+.tbl .c-thumb img{width:84px;height:48px;object-fit:cover;border-radius:7px;background:var(--surface2);display:block}
+.tbl .c-title{min-width:220px;max-width:420px}
+.tbl .t{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.tbl .c-act{white-space:nowrap;text-align:right}
+.tbl .c-act .btn{margin-left:4px}
+.tbl input[type=checkbox],.pick{width:18px;height:18px;accent-color:var(--accent)}
+.bulk{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.bulk .btn{min-height:34px;background:transparent;color:inherit;border-color:rgba(255,255,255,.3)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- rules, channels ---------- */
+.rule,.ch{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--surface2)}
+.rule-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.rule-top .input{max-width:320px;font-weight:500}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px 16px;align-items:center}
+.ch-title{font-weight:600;word-break:break-word}
+.ch-link{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.ch-link .input{flex:1 1 240px;min-height:34px;font-family:var(--mono);font-size:12.5px}
+.preview{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;background:var(--surface2);white-space:pre-wrap;word-break:break-word;font-size:14px}
+pre.log{margin:0;background:#0A1218;color:#CBD6DF;border-radius:10px;padding:14px;overflow:auto;max-height:420px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+
+/* ---------- dialog, toast ---------- */
+dialog.modal{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.modal::backdrop{background:rgba(8,14,20,.55)}
+dialog.modal form{display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+dialog.modal header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+dialog.modal h3{font-size:16px;font-weight:600}
+dialog.modal .body{padding:20px;overflow:auto}
+dialog.modal footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.secret{display:flex;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px}
+.secret span{flex:1;word-break:break-all}
+.toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:8px;z-index:100;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:in .18s ease-out}
+.toast.err{background:var(--danger);color:#fff}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.skel{height:92px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:14px}
+@keyframes sh{to{background-position:-200% 0}}
+.veil{position:fixed;inset:0;background:rgba(8,14,20,.7);display:grid;place-items:center;z-index:200;color:#fff;text-align:center;padding:20px}
+.scrim{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .app{display:block}
+  .side{position:fixed;z-index:60;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .2s;height:auto}
+  .side.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(8,14,20,.5);z-index:55}
+  .top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  .top h2{font-size:16px;font-weight:600}
+  .main{padding:18px 14px calc(56px + env(safe-area-inset-bottom))}
+  .head h1{font-size:21px}
+  .g2{grid-template-columns:1fr}
+  .toasts{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:none}
+}
+@media (max-width:720px){
+  .card{padding:16px}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody{display:block}
+  .tbl tr{display:grid;grid-template-columns:auto 76px minmax(0,1fr);grid-template-areas:"sel thumb title" "col col col" "date date act";gap:6px 10px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .tbl td{display:block;border:0;padding:0}
+  .tbl td:first-child{padding-left:0}
+  .tbl .c-sel{grid-area:sel}.tbl .c-thumb{grid-area:thumb}.tbl .c-title{grid-area:title;min-width:0}
+  .tbl .c-col{grid-area:col}.tbl .c-date{grid-area:date;align-self:center}.tbl .c-act{grid-area:act}
+  .tbl .c-thumb img{width:76px;height:44px}
+  .tbl.stack tr{display:block}
+  .tbl.stack td{padding:3px 0}
+  .tbl.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+  .tbl.stack .c-act{text-align:left;padding-top:8px}
+  .tbl.stack .c-act .btn{margin:0 6px 0 0}
+  .ch{grid-template-columns:1fr auto}
+  .ch .seg{grid-column:1/-1;justify-self:start}
+  .rule-top .input{max-width:none}
+  dialog.modal{margin:auto 12px 12px;width:calc(100vw - 24px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l14 8-14 8z"/></svg></span>Tgweb admin</div>
+    <div class="field"><label for="lu">Username</label><input id="lu" class="input" name="username" autocomplete="username" autocapitalize="none" required></div>
+    <div class="field"><label for="lp">Password</label><input id="lp" class="input" name="password" type="password" autocomplete="current-password" required></div>
+    <p id="login-err" class="small" style="color:var(--danger)" role="alert" hidden></p>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l14 8-14 8z"/></svg></span>Tgweb admin</div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <div>Signed in as <b id="who"></b><br><span id="ver"></span></div>
+      <button class="btn sm" data-act="logout">Sign out</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div>
+    <div class="top"><button class="icon" id="menu" aria-label="Open menu">☰</button><h2 id="title"></h2></div>
+    <main class="main" id="view" aria-live="polite"></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={nav:0,timers:[],restart:false,col:null};
+
+/* ---------- icons ---------- */
+const IC={
+ overview:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ media:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+ collections:'<path d="M3 7h6l2 2h10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>',
+ fsub:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ access:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>',
+ system:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- helpers ---------- */
+function toast(msg,kind){const t=document.createElement("div");t.className="toast"+(kind==="err"?" err":"");t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),kind==="err"?6500:3200)}
+function errText(d,s){if(!d)return"Request failed ("+s+")";if(typeof d.detail==="string")return d.detail;if(Array.isArray(d.detail))return d.detail.map(e=>((e.loc||[]).slice(1).join(".")||"input")+": "+e.msg).join("; ");return"Request failed ("+s+")"}
+async function api(method,path,body){
+  const res=await fetch("/admin/api"+path,{method,credentials:"same-origin",headers:body!==undefined?{"Content-Type":"application/json"}:{},body:body!==undefined?JSON.stringify(body):undefined});
+  let data=null;try{data=await res.json()}catch(_){}
+  if(res.status===401&&path!=="/login"){showLogin();throw new Error("Please sign in")}
+  if(!res.ok)throw new Error(errText(data,res.status));
+  return data;
+}
+function fmtDate(iso){if(!iso)return"–";const d=new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso)?iso:iso+"Z");return isNaN(d)?"–":d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})}
+function daysLeft(iso){const d=new Date(/[zZ]$/.test(iso)?iso:iso+"Z");const n=Math.ceil((d-Date.now())/864e5);return n}
+async function copy(text){try{await navigator.clipboard.writeText(text)}catch(_){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}toast("Copied")}
+const head=(t,sub,actions="")=>`<div class="head"><div><h1>${esc(t)}</h1>${sub?`<p>${esc(sub)}</p>`:""}</div><div class="row">${actions}</div></div>`;
+const skeleton=()=>'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+const clearTimers=()=>{S.timers.forEach(clearInterval);S.timers=[]};
+
+/* ---------- modal ---------- */
+function openModal({title,html,okText="Save",danger=false,hideOk=false,onSubmit}){
+  const dlg=document.createElement("dialog");dlg.className="modal";
+  dlg.innerHTML=`<form method="dialog"><header><h3>${esc(title)}</h3><button type="button" class="icon" data-x aria-label="Close">×</button></header><div class="body">${html}</div><footer><button type="button" class="btn" data-x>${hideOk?"Close":"Cancel"}</button>${hideOk?"":`<button class="btn ${danger?"danger solid":"primary"}" type="submit">${esc(okText)}</button>`}</footer></form>`;
+  document.body.appendChild(dlg);
+  const close=()=>{try{dlg.close()}catch(_){}dlg.remove()};
+  dlg.addEventListener("click",e=>{if(e.target.closest("[data-x]")||e.target===dlg)close()});
+  dlg.addEventListener("cancel",()=>setTimeout(()=>dlg.remove()));
+  dlg.querySelector("form").addEventListener("submit",async e=>{
+    e.preventDefault();const btn=$("footer .btn:last-child",dlg);btn.disabled=true;
+    try{if(onSubmit&&(await onSubmit(dlg))===false){btn.disabled=false;return}close()}
+    catch(err){toast(err.message,"err");btn.disabled=false}
+  });
+  dlg.showModal();const first=$("input,textarea,select",dlg);if(first)first.focus();return dlg;
+}
+const confirmBox=(title,msg,okText="Confirm",danger=true)=>new Promise(res=>{let ok=false;const d=openModal({title,html:`<p>${esc(msg)}</p>`,okText,danger,onSubmit:()=>{ok=true}});d.addEventListener("close",()=>res(ok))});
+const secretBox=(title,lines)=>openModal({title,hideOk:true,html:lines.map(([l,v])=>`<div class="field"><span class="lbl">${esc(l)}</span><div class="secret"><span class="mono">${esc(v)}</span><button type="button" class="btn sm" data-act="copy" data-v="${esc(v)}">Copy</button></div></div>`).join("")+'<p class="hint">This is the only time the password is shown.</p>'});
+
+/* ---------- chips ---------- */
+const chipEl=(v,plain)=>`<span class="chip${plain?" plain":""}" data-v="${esc(v)}">${esc(v)}${plain?"":'<button type="button" data-rm aria-label="Remove">×</button>'}</span>`;
+const chipsHTML=(key,vals,ph,attrs="")=>`<div class="chips" data-key="${key}" data-t="chips" ${attrs}>${vals.map(v=>chipEl(v)).join("")}<input class="chip-in" placeholder="${esc(ph||"Type, then press Enter")}" aria-label="${esc(key)}"></div>`;
+const chipVals=n=>$$(".chip",n).map(c=>c.dataset.v);
+function addChip(input){const v=input.value.trim().replace(/,$/,"");if(!v){input.value="";return}const box=input.parentElement;if(!chipVals(box).includes(v))input.insertAdjacentHTML("beforebegin",chipEl(v));input.value=""}
+document.addEventListener("keydown",e=>{if(e.target.classList?.contains("chip-in")){if(e.key==="Enter"||e.key===","){e.preventDefault();addChip(e.target)}else if(e.key==="Backspace"&&!e.target.value){const l=e.target.previousElementSibling;if(l&&l.classList.contains("chip"))l.remove()}}});
+document.addEventListener("focusout",e=>{if(e.target.classList?.contains("chip-in"))addChip(e.target)});
+document.addEventListener("paste",e=>{if(e.target.classList?.contains("chip-in")){const t=(e.clipboardData||window.clipboardData).getData("text");if(/[\n,\s]/.test(t.trim())){e.preventDefault();t.split(/[\n,\s]+/).forEach(p=>{e.target.value=p;addChip(e.target)})}}});
+
+/* ---------- generic settings fields ---------- */
+function field(key,type,label,hint,val,extra={}){
+  const id="f_"+key;let ctl="";
+  if(type==="text"||type==="secret")ctl=`<input class="input${extra.mono?" mono":""}" id="${id}" data-key="${key}" data-t="text" value="${esc(val)}" autocomplete="off" spellcheck="false">`;
+  else if(type==="num")ctl=`<input class="input" id="${id}" type="number" inputmode="numeric" data-key="${key}" data-t="num" value="${esc(val)}" ${extra.min!=null?`min="${extra.min}"`:""} ${extra.max!=null?`max="${extra.max}"`:""}>`;
+  else if(type==="area")ctl=`<textarea id="${id}" data-key="${key}" data-t="text" rows="${extra.rows||3}" ${extra.on?`data-on="${extra.on}"`:""}>${esc(val)}</textarea>`;
+  else if(type==="chips")ctl=chipsHTML(key,val,extra.ph);
+  else if(type==="duration"){const[n,u]=splitDur(val);ctl=`<div class="row" data-key="${key}" data-t="duration"><input class="input" style="max-width:130px" type="number" min="0" inputmode="numeric" value="${n}" aria-label="Amount"><select style="max-width:150px" aria-label="Unit">${[[1,"seconds"],[60,"minutes"],[3600,"hours"]].map(([m,l])=>`<option value="${m}" ${m===u?"selected":""}>${l}</option>`).join("")}</select></div>`}
+  else if(type==="bool")return`<div class="toggle"><div><label class="lbl" for="${id}">${esc(label)}</label>${hint?`<div class="hint">${hint}</div>`:""}</div><label class="switch"><input type="checkbox" id="${id}" data-key="${key}" data-t="bool" ${val?"checked":""}><span></span></label></div>`;
+  return`<div class="field"><label for="${id}">${esc(label)}</label>${ctl}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
+}
+function splitDur(s){s=Number(s)||0;if(s>0&&s%3600===0)return[s/3600,3600];if(s>0&&s%60===0)return[s/60,60];return[s,s?1:60]}
+function readFields(root){
+  const out={};
+  $$("[data-key]",root).forEach(n=>{const k=n.dataset.key,t=n.dataset.t;
+    if(t==="bool")out[k]=n.checked;
+    else if(t==="chips"){const i=$(".chip-in",n);if(i)addChip(i);out[k]=chipVals(n)}
+    else if(t==="num")out[k]=n.value===""?"":Number(n.value);
+    else if(t==="duration")out[k]=Number($("input",n).value||0)*Number($("select",n).value);
+    else out[k]=n.value});
+  return out;
+}
+const card=(title,desc,body,footer="")=>`<section class="card" data-card><header><div><h2>${esc(title)}</h2>${desc?`<p>${desc}</p>`:""}</div></header>${body}${footer?`<footer>${footer}</footer>`:""}</section>`;
+const saveBtn=(label="Save changes")=>`<button class="btn primary" data-act="save-card">${esc(label)}</button>`;
+async function loadSettings(){return(await api("GET","/settings")).values}
+
+const tgHtml=s=>esc(s).replace(/&lt;(\/?)(b|i|u|s|em|strong|code|pre)&gt;/g,"<$1$2>");
+function updatePreview(root){const p=$("#cap-prev",root);if(!p)return;const pre=$('[data-key="caption_prefix"]',root).value,suf=$('[data-key="caption_suffix"]',root).value;
+  p.innerHTML=[pre?tgHtml(pre):"",esc("Sample.Movie.2025.1080p.WEB-DL"),suf?tgHtml(suf):""].filter(Boolean).join("\n")}
+document.addEventListener("input",e=>{if(e.target.dataset?.on==="preview")updatePreview(e.target.closest("[data-card]"))});
+
+function showRestart(){S.restart=true;if($("#rbanner"))return;$("#view").insertAdjacentHTML("afterbegin",`<div class="banner" id="rbanner"><span>Saved. Restart the server to apply the new bot credentials.</span><button class="btn sm" data-act="go-system">Restart…</button></div>`)}
+
+/* ---------- views ---------- */
+async function viewOverview(el,alive){
+  const draw=async()=>{
+    const o=await api("GET","/overview");if(!alive())return;
+    const maxLoad=Math.max(1,...o.bots.map(b=>b.load)),maxCol=Math.max(1,...o.collections.map(c=>c.count));
+    el.innerHTML=head("Overview","Live status of your backend",`<button class="btn" data-act="refresh">Refresh</button>`)+
+    `<div class="stats">
+      <div class="stat"><span>Files</span><b>${o.total_files}</b></div>
+      <div class="stat"><span>Collections</span><b>${o.collections.length}</b></div>
+      <div class="stat"><span>Uptime</span><b class="sm">${esc(o.uptime||"just started")}</b></div>
+      <div class="stat"><span>Download bots</span><b>${o.connected_bots}</b></div>
+      <div class="stat"><span>Force-subscribe</span><b>${o.fsub_enabled?o.fsub_channels:"Off"}</b></div>
+      <div class="stat"><span>Site users</span><b>${o.users}</b></div></div>
+    <div class="grid g2">
+      <section class="card"><header><div><h2>Frontend-only access</h2><p>${o.origin_guard?"Only these sites can read data from this backend.":"Off or no site listed: any site can read data."}</p></div><span class="pill ${o.origin_guard?"ok":"warn"}">${o.origin_guard?"On":"Off"}</span></header>
+        <div class="row">${o.allowed_origins.map(x=>chipEl(x,true)).join("")||'<span class="muted">No site added</span>'}</div>
+        <div class="row" style="margin-top:14px"><a class="btn sm" href="#access">Manage access</a></div></section>
+      <section class="card"><header><div><h2>Bot</h2><p>${o.bot_username?"@"+esc(o.bot_username):"Not connected"} · v${esc(o.version)} · Python ${esc(o.python)}</p></div></header>
+        <div class="list">${o.bots.map(b=>`<div><span>Bot ${b.id}</span><span class="n">${b.load} active</span><div class="bar"><i style="width:${Math.round(b.load/maxLoad*100)}%"></i></div></div>`).join("")}</div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" data-act="clear-cache">Clear thumbnail cache (${o.thumb_cache})</button></div></section></div>
+    <section class="card"><header><div><h2>Files per collection</h2></div><a class="btn sm" href="#collections">Edit rules</a></header>
+      <div class="list">${o.collections.map(c=>`<div><span>${esc(c.name)}</span><span class="n">${c.count}</span><div class="bar"><i style="width:${Math.round(c.count/maxCol*100)}%"></i></div></div>`).join("")||'<p class="muted">No files yet. Post a video or document in your channel.</p>'}</div></section>`;
+  };
+  await draw();S.timers.push(setInterval(()=>{if(alive())draw().catch(()=>{})},20000));
+}
+
+const M={q:"",col:"",page:1,size:20,sel:new Set(),items:[],total:0};
+async function viewMedia(el,alive){
+  const cols=await api("GET","/collections");if(!alive())return;S.col=cols.counts.map(c=>c.name);
+  el.innerHTML=head("Media","Search, edit and remove stored files")+
+   `<div class="card"><div class="row"><input id="mq" class="input grow" style="min-width:200px;flex-basis:240px" type="search" placeholder="Search titles" value="${esc(M.q)}" aria-label="Search titles">
+    <select id="mc" style="max-width:220px" aria-label="Collection"><option value="">All collections</option>${S.col.map(n=>`<option ${n===M.col?"selected":""}>${esc(n)}</option>`).join("")}</select></div></div>
+    <div id="mlist"></div>`;
+  let t;$("#mq").addEventListener("input",e=>{clearTimeout(t);t=setTimeout(()=>{M.q=e.target.value.trim();M.page=1;loadMedia()},350)});
+  $("#mc").addEventListener("change",e=>{M.col=e.target.value;M.page=1;loadMedia()});
+  await loadMedia();
+}
+async function loadMedia(){
+  const box=$("#mlist");if(!box)return;
+  const d=await api("GET",`/media?q=${encodeURIComponent(M.q)}&collection=${encodeURIComponent(M.col)}&page=${M.page}&page_size=${M.size}`);
+  M.items=d.media;M.total=d.total_count;
+  const pages=Math.max(1,Math.ceil(d.total_count/M.size));
+  if(M.page>pages){M.page=pages;return loadMedia()}
+  renderMedia();
+}
+function renderMedia(){
+  const box=$("#mlist");if(!box)return;const items=M.items,pages=Math.max(1,Math.ceil(M.total/M.size));
+  if(!items.length){box.innerHTML=`<div class="card empty"><h2>${M.q||M.col?"No files match":"No files yet"}</h2><p>${M.q||M.col?"Try a different search or collection.":"Files appear here after you post them in an AUTH_CHANNEL."}</p></div>`;return}
+  const allSel=items.every(m=>M.sel.has(m._id));
+  box.innerHTML=(M.sel.size?`<div class="bulk"><b>${M.sel.size} selected</b><span class="grow"></span><button class="btn" data-act="bulk-col">Collections…</button><button class="btn" data-act="bulk-del">Delete</button><button class="btn" data-act="bulk-clear">Clear</button></div>`:"")+
+  `<div class="card" style="padding:12px 12px 8px"><table class="tbl"><thead><tr><th><input type="checkbox" data-act="sel-all" ${allSel?"checked":""} aria-label="Select all on this page"></th><th></th><th>Title</th><th>Collections</th><th>Added</th><th></th></tr></thead><tbody>${items.map(m=>`<tr data-id="${esc(m._id)}"><td class="c-sel"><input type="checkbox" class="pick" data-act="sel" ${M.sel.has(m._id)?"checked":""} aria-label="Select"></td><td class="c-thumb"><img loading="lazy" alt="" src="${esc(m.thumbnail)}"></td><td class="c-title"><div class="t">${esc(m.title)}</div><div class="muted small">${esc(m.size)} · ${esc(m.file_name)}</div></td><td class="c-col"><div class="row" style="gap:5px">${m.collections.map(c=>chipEl(c,true)).join("")}</div></td><td class="c-date small muted">${fmtDate(m.added_on)}</td><td class="c-act"><button class="btn sm" data-act="edit-media">Edit</button><a class="btn sm" target="_blank" rel="noopener" href="${esc(m.watch)}">Open</a><button class="btn sm danger" data-act="del-media">Delete</button></td></tr>`).join("")}</tbody></table></div>
+  <div class="pager"><span class="muted small">${M.total} file${M.total===1?"":"s"} · page ${M.page} of ${pages}</span><div class="row"><button class="btn sm" data-act="pg" data-d="-1" ${M.page<=1?"disabled":""}>Previous</button><button class="btn sm" data-act="pg" data-d="1" ${M.page>=pages?"disabled":""}>Next</button></div></div>`;
+}
+
+function ruleHTML(r,count){return`<div class="rule"><div class="rule-top"><input class="input" data-r="name" placeholder="Collection name" value="${esc(r.name)}" aria-label="Collection name"><span class="pill">${count??0} file${count===1?"":"s"}</span><span class="grow"></span><button class="btn sm danger" data-act="rule-del">Remove</button></div>${chipsHTML("kw",r.keywords,'Add keyword, e.g. "Jawan 2024" or re:S\\d+E\\d+')}</div>`}
+async function viewCollections(el,alive){
+  const d=await api("GET","/collections");if(!alive())return;
+  const counts=Object.fromEntries(d.counts.map(c=>[c.name,c.count]));
+  el.innerHTML=head("Collections","Decide which collection a new file lands in, based on its title")+
+  `<section class="card" data-card><header><div><h2>Default collection</h2><p>Files that match no rule go here.</p></div></header><input class="input" id="defcol" style="max-width:340px" value="${esc(d.default_collection)}" aria-label="Default collection"></section>
+   <section class="card"><header><div><h2>Rules</h2><p>A keyword matches when the whole phrase is in the title (case ignored; dots, dashes and underscores count as spaces). Start a keyword with <b>re:</b> to use a regular expression. A title can match several collections.</p></div><button class="btn" data-act="rule-add">Add collection</button></header>
+   <div id="rules">${d.rules.map(r=>ruleHTML(r,counts[r.name])).join("")||'<p class="muted" id="norules">No rules yet.</p>'}</div>
+   <footer><button class="btn" data-act="reapply">Re-apply to existing files</button><button class="btn primary" data-act="save-rules">Save rules</button></footer></section>`;
+}
+
+async function viewBot(el,alive){
+  const s=await loadSettings();if(!alive())return;
+  el.innerHTML=head("Bot","Everything the Telegram bot sends and how it behaves")+
+  card("Caption","Added around the title of every file the bot sends. Basic Telegram HTML works: &lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;s&gt;, &lt;code&gt;, and &lt;a href=\"…\"&gt;.",
+    field("caption_prefix","area","Prefix","Shown above the title.",s.caption_prefix,{rows:2,on:"preview"})+
+    field("caption_suffix","area","Suffix","Shown below the title.",s.caption_suffix,{rows:2,on:"preview"})+
+    `<div class="field"><span class="lbl">Preview</span><div class="preview" id="cap-prev"></div></div>`,saveBtn())+
+  card("Delivery","",
+    field("protect_content","bool","Block forwarding and saving","Users cannot forward, copy or save the file from the chat.",s.protect_content)+
+    field("delete_timer","duration","Delete sent files after","The bot deletes the file and its warning after this time. Set 0 to keep them.",s.delete_timer),saveBtn())+
+  card("Messages","Text can use the same basic HTML.",
+    field("start_message","area","Start message","Reply to /start without a file link.",s.start_message,{rows:2})+
+    field("not_found_message","area","File not found message","",s.not_found_message,{rows:2})+
+    field("warning_message","area","Delete warning","<b>{time}</b> becomes the delete time, for example “5 minutes”.",s.warning_message,{rows:3}),saveBtn())+
+  card("Channels and owner","Applied immediately.",
+    field("auth_channels","chips","Source channels (AUTH_CHANNEL)","Files posted here are added to the library. Use numeric ids like -1001234567890.",s.auth_channels,{ph:"-100…"})+
+    field("owner_id","num","Owner Telegram id","Can use /user, /delete, /log and /restart.",s.owner_id,{min:1}),saveBtn())+
+  card("Bot credentials","These are read when the server starts, so a restart is needed after saving. New tokens are checked with Telegram first.",
+    field("bot_token","secret","Bot token","Shown masked. Paste a new token to replace it.",s.bot_token,{mono:true})+
+    field("api_id","num","API ID","",s.api_id,{min:1})+
+    field("api_hash","secret","API hash","",s.api_hash,{mono:true})+
+    field("multi_tokens","chips","Extra download bots","Extra bot tokens that share the streaming load.",s.multi_tokens,{ph:"Paste a bot token, then press Enter"}),saveBtn("Save credentials"));
+  updatePreview(el);
+}
+
+function chHTML(c){return`<div class="ch" data-id="${c.chat_id}"><div><div class="ch-title">${esc(c.title)}</div><div class="muted small">${c.chat_id}${c.username?" · @"+esc(c.username):""} · ${c.join_requests} join request${c.join_requests===1?"":"s"} seen</div></div>
+ <div class="seg" role="group" aria-label="Mode"><button data-act="fs-mode" data-m="normal" class="${c.mode==="normal"?"on":""}">Normal</button><button data-act="fs-mode" data-m="request" class="${c.mode==="request"?"on":""}">Request</button></div>
+ <label class="switch" title="Enabled"><input type="checkbox" data-change="fs-toggle" ${c.enabled?"checked":""} aria-label="Enabled"><span></span></label>
+ <button class="btn sm danger" data-act="fs-del">Remove</button>
+ <div class="ch-link"><input class="input" readonly value="${esc(c.invite_link)}" aria-label="Invite link"><button class="btn sm" data-act="copy" data-v="${esc(c.invite_link)}">Copy</button><button class="btn sm" data-act="fs-link">Set link</button><button class="btn sm" data-act="fs-new">New link</button></div></div>`}
+async function viewFsub(el,alive){
+  const [f,s]=await Promise.all([api("GET","/fsub"),loadSettings()]);if(!alive())return;
+  el.innerHTML=head("Force subscribe","Users must join your channels before the bot sends a file")+
+  card("Settings","",field("fsub_enabled","bool","Require subscription","Turn off to let everyone through without removing your channels.",f.enabled)+
+    field("fsub_message","area","Message above the join buttons","",f.message,{rows:2}),saveBtn())+
+  `<section class="card"><header><div><h2>Channels</h2><p><b>Normal</b>: the user must be a member. <b>Request</b>: the channel’s link asks to join, and sending a request is enough. The bot must be an admin of each channel (with the invite-users right).</p></div><button class="btn primary" data-act="fs-add">Add channel</button></header>
+   <div id="chs">${f.channels.map(chHTML).join("")||'<div class="empty"><h2>No channels yet</h2><p>Add a channel to start requiring subscriptions.</p></div>'}</div></section>`;
+}
+const refreshFsub=async()=>{const f=await api("GET","/fsub");$("#chs").innerHTML=f.channels.map(chHTML).join("")||'<div class="empty"><h2>No channels yet</h2><p>Add a channel to start requiring subscriptions.</p></div>'};
+
+async function viewAccess(el,alive){
+  const s=await loadSettings();if(!alive())return;
+  el.innerHTML=head("Access","Who can read data from this backend")+
+  card("Frontend-only access","Requests from other websites get a 403 and no data. This panel and the home page status are never blocked.",
+    field("origin_check_enabled","bool","Only allow my frontend sites","",s.origin_check_enabled)+
+    field("allowed_origins","chips","Allowed sites","Full site address, for example https://tgweb-fon.vercel.app. Paths are ignored.",s.allowed_origins,{ph:"https://your-site.com"})+
+    field("allow_empty_referer","bool","Allow requests with no Origin or Referer","Off blocks direct links opened in a new tab or a download manager. Turn on only if your videos stop playing because the frontend hides the referrer.",s.allow_empty_referer)+
+    `<div class="note">This stops other websites from using your API in a browser. A script that fakes the headers is not stopped by header checks.</div>`,saveBtn())+
+  card("API limits","",field("max_page_size","num","Largest page size","Requests asking for more files per page are capped to this.",s.max_page_size,{min:1,max:500})+
+    field("thumb_cache_max","num","Thumbnails kept in memory","0 turns the cache off.",s.thumb_cache_max,{min:0,max:5000}),saveBtn()+`<button class="btn" data-act="clear-cache">Clear thumbnail cache</button>`);
+}
+
+async function viewUsers(el,alive){
+  const d=await api("GET","/users");if(!alive())return;
+  el.innerHTML=head("Site users","Accounts that can sign in to your website",`<button class="btn primary" data-act="user-add">Add user</button>`)+
+  (d.users.length?`<div class="card" style="padding:12px 12px 8px"><table class="tbl stack"><thead><tr><th>Username</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${d.users.map(u=>{const dl=u.expires_at?daysLeft(u.expires_at):null;return`<tr data-u="${esc(u.username)}"><td data-l="Username"><b>${esc(u.username)}</b></td><td data-l="Expires">${fmtDate(u.expires_at)}</td><td data-l="Status">${u.expired?'<span class="pill bad">Expired</span>':`<span class="pill ${dl!==null&&dl<=7?"warn":"ok"}">${dl!==null?dl+" day"+(dl===1?"":"s")+" left":"Active"}</span>`}</td><td class="c-act"><button class="btn sm" data-act="user-ext">Set expiry</button><button class="btn sm" data-act="user-pw">Reset password</button><button class="btn sm danger" data-act="user-del">Delete</button></td></tr>`}).join("")}</tbody></table></div>`:
+  `<div class="card empty"><h2>No users yet</h2><p>Add a user to give someone access to your site.</p></div>`);
+}
+
+async function viewSystem(el,alive){
+  const o=await api("GET","/overview");if(!alive())return;
+  el.innerHTML=head("System","Server controls, your admin account and logs")+
+  card("Server",`Version ${esc(o.version)} · Python ${esc(o.python)} · up ${esc(o.uptime||"moments")}`,
+   `<p class="muted">A normal restart reloads the app. “Update and restart” first pulls the latest code from UPSTREAM_REPO.</p>`,
+   `<button class="btn" data-act="restart" data-u="0">Restart</button><button class="btn danger" data-act="restart" data-u="1">Update and restart</button>`)+
+  `<section class="card" id="acct"><header><div><h2>Admin account</h2><p>Changing the password signs out every other session.</p></div></header>
+    <div class="field"><label for="a1">Current password</label><input id="a1" class="input" type="password" autocomplete="current-password"></div>
+    <div class="grid g2"><div class="field"><label for="a2">New username (optional)</label><input id="a2" class="input" autocomplete="off" autocapitalize="none"></div>
+    <div class="field"><label for="a3">New password (optional)</label><input id="a3" class="input" type="password" autocomplete="new-password"><div class="hint">At least 8 characters.</div></div></div>
+    <footer><button class="btn primary" data-act="account">Update account</button></footer></section>
+  <section class="card"><header><div><h2>Logs</h2></div><div class="row"><select id="loglines" style="width:auto" aria-label="Lines"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select><button class="btn sm" data-act="logs">Refresh</button><button class="btn sm" data-act="logs-copy">Copy</button></div></header><pre class="log" id="logbox">Loading…</pre></section>`;
+  loadLogs();
+}
+async function loadLogs(){const b=$("#logbox");if(!b)return;try{const d=await api("GET","/logs?lines="+$("#loglines").value);b.textContent=d.lines.join("\n")||"The log is empty.";b.scrollTop=b.scrollHeight}catch(e){b.textContent=e.message}}
+
+/* ---------- routing ---------- */
+const ROUTES={overview:["Overview",viewOverview],media:["Media",viewMedia],collections:["Collections",viewCollections],bot:["Bot",viewBot],fsub:["Force subscribe",viewFsub],access:["Access",viewAccess],users:["Site users",viewUsers],system:["System",viewSystem]};
+$("#nav").innerHTML=Object.entries(ROUTES).map(([k,[t]])=>`<a href="#${k}" data-k="${k}">${svg(k)}<span>${t}</span></a>`).join("");
+async function navigate(){
+  const key=(location.hash||"#overview").slice(1).split("/")[0],[t,fn]=ROUTES[key]||ROUTES.overview,id=++S.nav,el=$("#view");
+  clearTimers();$$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.k===key));$("#title").textContent=t;document.title=t+" · Tgweb admin";closeDrawer();
+  el.innerHTML=skeleton();
+  try{await fn(el,()=>S.nav===id);if(S.nav===id&&S.restart&&!$("#rbanner")&&key!=="system")showRestart()}
+  catch(e){if(S.nav===id&&e.message!=="Please sign in"){el.innerHTML=`<div class="card empty"><h2>Could not load this page</h2><p>${esc(e.message)}</p><p style="margin-top:14px"><button class="btn" data-act="retry">Try again</button></p></div>`}}
+}
+window.addEventListener("hashchange",navigate);
+const openDrawer=()=>{$("#side").classList.add("open");$("#scrim").classList.add("open")},closeDrawer=()=>{$("#side").classList.remove("open");$("#scrim").classList.remove("open")};
+$("#menu").addEventListener("click",openDrawer);$("#scrim").addEventListener("click",closeDrawer);
+
+/* ---------- actions ---------- */
+const reload=async()=>{const y=scrollY;await navigate();scrollTo(0,y)};
+const mediaRow=n=>n.closest("tr")?.dataset.id,findItem=id=>M.items.find(m=>m._id===id);
+const ACT={
+ async retry(){navigate()},
+ async refresh(){reload()},
+ async copy(b){copy(b.dataset.v)},
+ async "go-system"(){location.hash="#system"},
+ async logout(){await api("POST","/logout");showLogin()},
+ async "clear-cache"(){const r=await api("POST","/cache/clear");toast(`Cleared ${r.cleared} thumbnail${r.cleared===1?"":"s"}`);if(location.hash==="#overview"||!location.hash)reload()},
+
+ async "save-card"(b){
+   const c=b.closest("[data-card]");b.disabled=true;
+   try{const r=await api("PUT","/settings",readFields(c));toast(r.changed.length?"Saved":"Nothing changed");if(r.restart_required)S.restart=true;await reload()}
+   finally{b.disabled=false}
+ },
+
+ /* media */
+ async pg(b){M.page+=Number(b.dataset.d);await loadMedia();scrollTo(0,0)},
+ async sel(b){const id=mediaRow(b);b.checked?M.sel.add(id):M.sel.delete(id);renderMedia()},
+ async "sel-all"(b){M.items.forEach(m=>b.checked?M.sel.add(m._id):M.sel.delete(m._id));renderMedia()},
+ async "bulk-clear"(){M.sel.clear();renderMedia()},
+ async "bulk-del"(){if(!await confirmBox("Delete files",`Delete ${M.sel.size} selected file${M.sel.size===1?"":"s"} from the library? The Telegram messages stay in your channel.`,"Delete",true))return;
+   const r=await api("POST","/media/bulk-delete",{ids:[...M.sel]});M.sel.clear();toast(`Deleted ${r.deleted}`);loadMedia()},
+ async "bulk-col"(){
+   openModal({title:`Collections for ${M.sel.size} file${M.sel.size===1?"":"s"}`,okText:"Apply",html:`<div class="field"><span class="lbl">Collections</span>${chipsHTML("c",[],"Collection name, then Enter")}</div><div class="field"><span class="lbl">Action</span><div class="seg" id="bm"><button type="button" class="on" data-v="add">Add to existing</button><button type="button" data-v="replace">Replace existing</button></div></div>`,
+   onSubmit:async d=>{const cols=readFields($("[data-key=c]",d).parentElement).c;if(!cols.length){toast("Add at least one collection","err");return false}
+     const r=await api("POST","/media/bulk-collections",{ids:[...M.sel],collections:cols,mode:$("#bm .on",d).dataset.v});toast(`Updated ${r.updated} file${r.updated===1?"":"s"}`);loadMedia()}});
+ },
+ async "edit-media"(b){const m=findItem(mediaRow(b));if(!m)return;
+   openModal({title:"Edit file",html:`<div class="field"><label for="et">Title</label><textarea id="et" rows="4">${esc(m.title)}</textarea></div><div class="field"><span class="lbl">Collections</span>${chipsHTML("c",m.collections)}</div><label class="row" style="gap:10px"><input type="checkbox" id="er" class="pick"><span class="small">Pick collections again from the title instead</span></label>`,
+   onSubmit:async d=>{const re=$("#er",d).checked,body={title:$("#et",d).value};if(re)body.reclassify=true;else body.collections=readFields($("[data-key=c]",d).parentElement).c;
+     await api("PATCH","/media/"+m._id,body);toast("Saved");loadMedia()}})},
+ async "del-media"(b){const m=findItem(mediaRow(b));if(!m||!await confirmBox("Delete file",`Delete “${m.title.slice(0,80)}” from the library? The Telegram message stays in your channel.`,"Delete"))return;
+   await api("DELETE","/media/"+m._id);M.sel.delete(m._id);toast("Deleted");loadMedia()},
+
+ /* collections */
+ async "rule-add"(){$("#norules")?.remove();$("#rules").insertAdjacentHTML("beforeend",ruleHTML({name:"",keywords:[]},0));$$("#rules .rule:last-child [data-r=name]")[0].focus()},
+ async "rule-del"(b){b.closest(".rule").remove()},
+ async "save-rules"(b){
+   const rules=$$("#rules .rule").map(r=>{const i=$(".chip-in",r);if(i)addChip(i);return{name:$("[data-r=name]",r).value.trim(),keywords:chipVals($("[data-key=kw]",r))}}).filter(r=>r.name||r.keywords.length);
+   b.disabled=true;try{await api("PUT","/collections",{rules,default_collection:$("#defcol").value});toast("Rules saved. New files use them straight away.");await reload()}finally{b.disabled=false}},
+ async reapply(b){if(!await confirmBox("Re-apply rules","Every stored file gets its collections picked again from its title. Collections you set by hand will be replaced.","Re-apply",false))return;
+   b.disabled=true;try{const r=await api("POST","/collections/reapply");toast(`Checked ${r.scanned} files, changed ${r.changed}`);await reload()}finally{b.disabled=false}},
+
+ /* force subscribe */
+ async "fs-add"(){openModal({title:"Add channel",okText:"Add channel",html:`<div class="field"><label for="fc">Channel</label><input id="fc" class="input" placeholder="-1001234567890, @username or t.me link" autocomplete="off"><div class="hint">The bot must already be an admin there.</div></div><div class="field"><span class="lbl">Mode</span><div class="seg" id="fm"><button type="button" class="on" data-v="normal">Normal</button><button type="button" data-v="request">Request</button></div></div><div class="field"><label for="fl">Invite link (optional)</label><input id="fl" class="input" placeholder="Leave empty to create one" autocomplete="off"></div>`,
+   onSubmit:async d=>{await api("POST","/fsub",{chat:$("#fc",d).value,mode:$("#fm .on",d).dataset.v,invite_link:$("#fl",d).value.trim()||null});toast("Channel added");await reload()}})},
+ async "fs-mode"(b){const id=b.closest(".ch").dataset.id;if(b.classList.contains("on"))return;await api("PATCH","/fsub/"+id,{mode:b.dataset.m});toast("Mode changed");refreshFsub()},
+ async "fs-del"(b){const c=b.closest(".ch");if(!await confirmBox("Remove channel","Users will no longer have to join it.","Remove"))return;await api("DELETE","/fsub/"+c.dataset.id);toast("Removed");refreshFsub()},
+ async "fs-new"(b){await api("PATCH","/fsub/"+b.closest(".ch").dataset.id,{regenerate:true});toast("New link created");refreshFsub()},
+ async "fs-link"(b){const id=b.closest(".ch").dataset.id;openModal({title:"Set invite link",html:`<div class="field"><label for="fk">Invite link</label><input id="fk" class="input" placeholder="https://t.me/+…" autocomplete="off"></div>`,onSubmit:async d=>{const v=$("#fk",d).value.trim();if(!v){toast("Enter a link","err");return false}await api("PATCH","/fsub/"+id,{invite_link:v});toast("Link saved");refreshFsub()}})},
+
+ /* users */
+ async "user-add"(){openModal({title:"Add user",okText:"Create user",html:`<div class="field"><label for="un">Username</label><input id="un" class="input" autocomplete="off" autocapitalize="none"></div><div class="field"><label for="up">Password</label><input id="up" class="input" autocomplete="off" placeholder="Leave empty to generate one"></div><div class="field"><label for="ud">Valid for (days)</label><input id="ud" class="input" type="number" min="1" value="30"></div>`,
+   onSubmit:async d=>{const r=await api("POST","/users",{username:$("#un",d).value.trim(),password:$("#up",d).value||null,expiry_days:Number($("#ud",d).value)});await reload();secretBox("User created",[["Username",r.user.username],["Password",r.password]])}})},
+ async "user-ext"(b){const u=b.closest("tr").dataset.u;openModal({title:"Set expiry for "+u,html:`<div class="field"><label for="ud">Valid for (days from now)</label><input id="ud" class="input" type="number" min="1" value="30"></div>`,onSubmit:async d=>{await api("PATCH","/users/"+encodeURIComponent(u),{expiry_days:Number($("#ud",d).value)});toast("Expiry updated");await reload()}})},
+ async "user-pw"(b){const u=b.closest("tr").dataset.u;if(!await confirmBox("Reset password",`Create a new password for ${u}? The old one stops working.`,"Reset",false))return;const r=await api("PATCH","/users/"+encodeURIComponent(u),{reset_password:true});secretBox("New password",[["Username",u],["Password",r.password]])},
+ async "user-del"(b){const u=b.closest("tr").dataset.u;if(!await confirmBox("Delete user",`Delete ${u}? They can no longer sign in.`,"Delete"))return;await api("DELETE","/users/"+encodeURIComponent(u));toast("Deleted");await reload()},
+
+ /* system */
+ async restart(b){const upd=b.dataset.u==="1";if(!await confirmBox(upd?"Update and restart":"Restart server",upd?"The server pulls the latest code and restarts. Streams in progress will stop.":"The server restarts. Streams in progress will stop.",upd?"Update and restart":"Restart",true))return;
+   await api("POST","/restart",{update:upd});const v=document.createElement("div");v.className="veil";v.innerHTML='<div><h2>Restarting…</h2><p>This page reconnects when the server is back.</p></div>';document.body.appendChild(v);
+   let tries=0;const poll=setInterval(async()=>{tries++;try{const r=await fetch("/admin/api/me",{credentials:"same-origin"});if(r.status===200||r.status===401){clearInterval(poll);location.reload()}}catch(_){}if(tries>120){clearInterval(poll);v.remove();toast("The server did not come back. Check your host.","err")}},2500)},
+ async account(b){const body={current_password:$("#a1").value,new_username:$("#a2").value.trim()||null,new_password:$("#a3").value||null};b.disabled=true;
+   try{const r=await api("POST","/account",body);$("#who").textContent=r.username;["a1","a2","a3"].forEach(i=>$("#"+i).value="");toast("Account updated")}finally{b.disabled=false}},
+ async logs(){loadLogs()},
+ async "logs-copy"(){copy($("#logbox").textContent)}
+};
+document.addEventListener("click",async e=>{
+  const sg=e.target.closest(".seg button[data-v]");if(sg&&!sg.dataset.act){$$("button",sg.parentElement).forEach(x=>x.classList.toggle("on",x===sg));return}
+  const rm=e.target.closest("[data-rm]");if(rm){rm.closest(".chip").remove();return}
+  const b=e.target.closest("[data-act]");if(!b||!ACT[b.dataset.act])return;
+  if(b.tagName==="INPUT")return;
+  try{await ACT[b.dataset.act](b,e)}catch(err){if(err.message!=="Please sign in")toast(err.message,"err")}
+});
+document.addEventListener("change",async e=>{
+  const a=e.target.dataset?.act;if(a==="sel"||a==="sel-all"){try{await ACT[a](e.target)}catch(err){toast(err.message,"err")}return}
+  if(e.target.dataset?.change==="fs-toggle"){const id=e.target.closest(".ch").dataset.id;try{await api("PATCH","/fsub/"+id,{enabled:e.target.checked});toast(e.target.checked?"Enabled":"Disabled")}catch(err){e.target.checked=!e.target.checked;toast(err.message,"err")}}
+});
+
+/* ---------- session ---------- */
+function showLogin(){clearTimers();$("#app").hidden=true;$("#login").hidden=false;$("#lu").focus()}
+async function showApp(me){$("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=me.username;$("#ver").textContent="v"+me.version;await navigate()}
+$("#login-form").addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("#login-err"),btn=$("button",e.target);err.hidden=true;btn.disabled=true;
+  try{await api("POST","/login",{username:$("#lu").value,password:$("#lp").value});$("#lp").value="";await showApp(await api("GET","/me"))}
+  catch(ex){err.textContent=ex.message;err.hidden=false}finally{btn.disabled=false}
+});
+document.addEventListener("change",e=>{if(e.target.id==="loglines")loadLogs()});
+(async()=>{try{await showApp(await api("GET","/me"))}catch(e){showLogin();if(e.message!=="Please sign in"){const x=$("#login-err");x.textContent=e.message;x.hidden=false}}})();
+</script>
+</body>
+</html>
